@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Theo dõi điểm rèn luyện UEL</title>
+<meta name="claude:search" content="Công cụ cá nhân theo dõi điểm rèn luyện (ĐRL) của sinh viên UEL theo 5 mục, tính điểm còn thiếu để đạt 80. Có lịch tháng để ghi hoạt động (tên, giờ, địa điểm, điểm, mục), nhắc ngày mai, và báo lại đã tham gia sau hoạt động để cộng điểm.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b2333;--mut:#667085;--bd:#e3e7ef;--pri:#2a5298;--hi:#d92d20;--ok:#067647;--lo:#98a2b3;--lob:#eef0f4;--ab:#fef3f2;--nb:#eff4ff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#171e2e;--tx:#e8ecf4;--mut:#9aa4b8;--bd:#2a3347;--pri:#7aa2f7;--hi:#ff8a80;--ok:#4ade80;--lo:#6b7690;--lob:#232b3d;--ab:#3a1f22;--nb:#1b2a4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1420;--card:#171e2e;--tx:#e8ecf4;--mut:#9aa4b8;--bd:#2a3347;--pri:#7aa2f7;--hi:#ff8a80;--ok:#4ade80;--lo:#6b7690;--lob:#232b3d;--ab:#3a1f22;--nb:#1b2a4a;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:0}.mut{color:var(--mut)}.sm{font-size:12.5px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}#sum .card{margin:0}
+.big{font-size:24px;font-weight:700}.pb{height:7px;background:var(--lob);border-radius:5px;overflow:hidden;margin:6px 0}.pb i{display:block;height:100%;background:var(--pri)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px}@media(max-width:820px){.cols{grid-template-columns:1fr}}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.dh{text-align:center;font-size:12px;color:var(--mut)}
+.dc{min-height:48px;border:1px solid var(--bd);border-radius:8px;padding:3px;cursor:pointer;font-size:12px}.dc.td{border-color:var(--pri);font-weight:700}.dc.sl{background:var(--lob)}
+.dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--pri)}.dots i.attended{background:var(--ok)}.dots i.missed{background:var(--lo)}.dots i.late{background:var(--hi)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.act{border-left:5px solid var(--pri)}.act.attended{border-left-color:var(--ok)}.act.missed{border-left-color:var(--lo);opacity:.75}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chip{font-size:12px;background:var(--lob);border-radius:99px;padding:2px 8px}.chip.w{color:var(--hi)}.chip.g{color:var(--ok)}
+.btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:5px 10px}
+button{cursor:pointer}button.p{background:var(--pri);color:#fff;border-color:var(--pri)}button.dng{border-color:var(--hi);color:var(--hi)}
+a{color:var(--pri)}
+.alert,.note{border-radius:12px;padding:10px;margin-bottom:10px}.alert{background:var(--ab);border:1px solid var(--hi)}.note{background:var(--nb);border:1px solid var(--pri)}.alert .btns{margin-top:6px}
+summary{cursor:pointer;font-weight:600}.g5{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}.g5 label{display:flex;flex-direction:column;font-size:12.5px;gap:3px}
+h3{font-size:15px;margin:14px 0 8px}.th{display:flex;gap:10px;align-items:center;margin:6px 0}.tabs{display:flex;gap:8px;margin:10px 0}.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.ph{border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--card)}.ph img{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:pointer}.ph .sm{padding:6px 8px}.im{width:84px;height:84px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid var(--bd)}#ov{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:50}#ov[hidden]{display:none}#ov img{max-width:96%;max-height:96%}.up{display:block;width:100%;text-align:left;margin-bottom:6px}
+</style></head><body><div class="wrap">
+<h1>Theo dõi điểm rèn luyện UEL</h1><div id="clock" class="mut"></div><div class="tabs"><button data-tab="main" class="on">Điểm &amp; lịch</button><button data-tab="ev">Kho minh chứng</button><button data-tab="avg">ĐRL toàn khóa</button></div><div id="tabMain">
+<div id="alerts" style="margin-top:10px"></div><div id="agenda"></div>
+<div id="tot" class="card" style="margin-top:10px"></div>
+<div id="sum"></div>
+<details class="card"><summary>Điểm nền, mục tiêu và minh chứng cuối kỳ dự kiến</summary><div id="set" class="g5"></div><div class="sm mut" style="margin-top:6px">Điểm nền = điểm bạn đã có từ trước, không tính hoạt động ghi trong trang này.</div></details>
+<div class="cols">
+<section class="card"><div class="nav"><button id="pm">‹</button><b id="mt"></b><button id="nm">›</button></div><div id="cal"></div>
+<div class="sm mut" style="margin-top:8px">Chấm xanh dương = sắp tới, đỏ = cần báo lại, xanh lá = đã ghi nhận. Bấm một ngày để thêm hoạt động. Muốn nhắc qua email: bấm Thêm vào Google Calendar ở thẻ hoạt động, rồi đặt thông báo email 1 ngày trước trong Google Calendar.</div></section>
+<section><div id="day"></div><div id="rep"></div><div id="pen"></div><div id="up"></div></section></div></div><div id="tabEv" hidden><section class="card"><b>Kho minh chứng</b><div class="sm mut" style="margin:4px 0 8px">Lưu ảnh bạn đã đi hoạt động, kèm thời gian tải lên. Ảnh được nén và lưu trong trình duyệt này; xóa dữ liệu trình duyệt là mất. Hãy giữ thêm ảnh gốc trong Google Photos hoặc Drive.</div><div class="g5"><label>Hoạt động<select id="ea"></select></label><label>Ghi chú (tùy chọn)<input id="en"></label><label>Ảnh<input id="ef" type="file" accept="image/*" multiple></label></div><div class="btns" style="margin-top:8px"><button class="p" id="eu">Lưu minh chứng</button><span id="em" class="sm mut"></span></div><div id="eg"></div></section></div><div id="tabAvg" hidden><section class="card" id="avgc"></section></div><div id="ov" hidden><img id="ovi" alt=""></div></div>
+<script>
+const MAX=[25,20,20,15,20],NAMES=["Chấp hành quy chế","Học tập","Phong trào, văn thể, xã hội","Quan hệ cộng đồng","Cán bộ, thành tích"],K="drl-uel-v2";
+let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S){let o=null;try{o=JSON.parse(localStorage.getItem("drl-uel-v1"))}catch(e){}
+ S={base:o?.base||[18,9,0,0,0],exp:o?.exp||[7,0,0,6,6],target:o?.target||80,
+  acts:(o?.acts||[]).filter(a=>/^u/.test(a.id)).map(a=>({id:a.id,t:a.t,d:a.d,h:a.h,pl:"",p:a.p,m:a.m,st:a.st==="attended"?"attended":a.st==="missed"?"missed":"planned"}))}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+if(!Array.isArray(S.hist))S.hist=[75,77,68,81,90,80,81,null,null,null];if(!S.hgoal)S.hgoal=80;
+const $=s=>document.querySelector(s),p2=n=>String(n).padStart(2,"0"),f=n=>+(+n).toFixed(1);
+const ymd=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DN=["CN","T2","T3","T4","T5","T6","T7"],DL=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"];
+let T=ymd(new Date()),sel=T,V={y:+T.slice(0,4),m:+T.slice(5,7)-1};
+const fd=a=>{const x=new Date(a.d+"T00:00");return DN[x.getDay()]+" "+p2(x.getDate())+"/"+p2(x.getMonth()+1)};
+const dd=a=>Math.round((new Date(a.d+"T00:00")-new Date(T+"T00:00"))/864e5);
+const ok=a=>a.st==="attended"&&a.m&&a.p!=null;
+function cur(m){let v=S.base[m-1];S.acts.forEach(a=>{if(a.m===m){if(ok(a))v+=a.p;if(a.st==="missed")v-=5}});return Math.max(0,Math.min(MAX[m-1],v))}
+function gc(a){const s=new Date(a.d+"T"+(a.h||"08:00")),e=new Date(s.getTime()+72e5),F=x=>x.getFullYear()+p2(x.getMonth()+1)+p2(x.getDate())+"T"+p2(x.getHours())+p2(x.getMinutes())+"00";
+ return"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(a.t)+"&dates="+F(s)+"/"+F(e)+"&location="+encodeURIComponent(a.pl||"")}
+function renderAlerts(){const now=Date.now();let h="";
+ S.acts.filter(a=>a.st==="planned"&&dd(a)>=0&&dd(a)<=1).forEach(a=>{h+=`<div class="note">${dd(a)?"Ngày mai":"Hôm nay"} (${fd(a)} ${a.h}): <b>${esc(a.t)}</b>${a.pl?" tại "+esc(a.pl):""}</div>`});
+ S.acts.filter(a=>a.st==="planned"&&now>new Date(a.d+"T"+a.h).getTime()+6048e5).forEach(a=>{h+=`<div class="alert"><b>${esc(a.t)}</b> (${fd(a)}): đã quá 1 tuần mà bạn chưa báo lại. Bạn có tham gia không?<div class="btns"><button data-a="att" data-id="${a.id}">Mình đã tham gia</button><button class="dng" data-a="miss" data-id="${a.id}">Quên tham gia (−5đ${a.m?" mục "+a.m:""} và tổng)</button></div></div>`});
+ $("#alerts").innerHTML=h}
+function renderSum(){let tot=0,h="";
+ for(let m=1;m<=5;m++){const c=cur(m);tot+=c;h+=`<div class="card"><div class="sm mut">Mục ${m} · ${NAMES[m-1]}</div><div class="big">${f(c)}<span class="mut" style="font-size:14px">/${MAX[m-1]}</span></div><div class="pb"><i style="width:${c/MAX[m-1]*100}%"></i></div><div class="sm">Thiếu ${f(MAX[m-1]-c)}</div></div>`}
+ $("#sum").innerHTML=h;
+ tot=Math.max(0,tot-5*S.acts.filter(a=>a.st==="missed"&&!a.m).length);
+ const gap=Math.max(0,S.target-tot),ex=S.exp.reduce((s,v,i)=>s+Math.max(0,Math.min(v,MAX[i]-cur(i+1))),0),g2=Math.max(0,gap-ex),w=S.acts.filter(a=>a.st==="attended"&&!ok(a)).length;
+ $("#tot").innerHTML=`<div class="big">${f(tot)}<span class="mut" style="font-size:14px">/100 · mục tiêu ${S.target}</span></div><div class="pb"><i style="width:${Math.min(100,tot)}%"></i></div><div>${gap>0?`Còn thiếu <b>${f(gap)}</b> điểm để đạt ${S.target}.`:`<b style="color:var(--ok)">Đã đạt mục tiêu ${S.target}.</b>`}</div>${ex>0&&gap>0?`<div class="sm mut">Nếu lấy đủ minh chứng cuối kỳ dự kiến (+${f(ex)}): ${g2>0?"vẫn thiếu "+f(g2):"đủ mục tiêu"}.</div>`:""}${w?`<div class="sm mut">${w} hoạt động đã tham gia đang chờ bạn điền mục và điểm, chưa tính vào tổng.</div>`:""}`}
+const cls=a=>a.st!=="planned"?a.st:dd(a)<0?"late":"";
+function renderCal(){const y=V.y,mo=V.m;$("#mt").textContent="Tháng "+(mo+1)+"/"+y;
+ const off=(new Date(y,mo,1).getDay()+6)%7,dim=new Date(y,mo+1,0).getDate();
+ let h=["T2","T3","T4","T5","T6","T7","CN"].map(x=>`<div class="dh">${x}</div>`).join("");
+ for(let i=0;i<off;i++)h+="<div></div>";
+ for(let d=1;d<=dim;d++){const k=y+"-"+p2(mo+1)+"-"+p2(d),as=S.acts.filter(a=>a.d===k);
+  h+=`<div class="dc${k===T?" td":""}${k===sel?" sl":""}" data-day="${k}">${d}<div class="dots">${as.slice(0,5).map(a=>`<i class="${cls(a)}"></i>`).join("")}</div></div>`}
+ $("#cal").innerHTML=h}
+function card(a){const late=a.st==="planned"&&dd(a)<0,chips=[];
+ if(late)chips.push(`<span class="chip w">Cần báo lại</span>`);
+ if(a.st==="attended")chips.push(ok(a)?`<span class="chip g">Đã ghi nhận +${f(a.p)}đ mục ${a.m}</span>`:`<span class="chip w">Chờ điền mục và điểm</span>`);
+ if(a.st==="missed")chips.push(`<span class="chip w">Quên tham gia (−5đ)</span>`);
+ const b=a.st==="planned"?`<button class="p" data-a="att" data-id="${a.id}">Đã tham gia ✓</button>`:`<button data-a="un" data-id="${a.id}">${a.st==="attended"?"Bỏ tick":"Hoàn tác"}</button>`;
+ return `<div class="card act ${a.st}"><div class="g5"><label>Tên<input data-f="t" data-id="${a.id}" value="${esc(a.t)}"></label><label>Ngày<input type="date" data-f="d" data-id="${a.id}" value="${a.d}"></label><label>Giờ<input type="time" data-f="h" data-id="${a.id}" value="${a.h}"></label><label>Địa điểm<input data-f="pl" data-id="${a.id}" value="${esc(a.pl)}"></label><label>Điểm (có thể để trống)<input type="number" step="0.5" data-f="p" data-id="${a.id}" value="${a.p??""}"></label><label>Mục (có thể để trống)<select data-f="m" data-id="${a.id}"><option value="">Chưa biết</option>${[1,2,3,4,5].map(n=>`<option${n===a.m?" selected":""}>${n}</option>`).join("")}</select></label></div><div class="row">${chips.join("")}</div><div class="btns">${b}<a href="${gc(a)}" target="_blank" rel="noopener" class="sm">Thêm vào Google Calendar</a><button data-a="del" data-id="${a.id}">Xóa</button></div></div>`}
+function renderLists(){
+ const x=new Date(sel+"T00:00"),as=S.acts.filter(a=>a.d===sel).sort((p,q)=>p.h<q.h?-1:1);
+ $("#day").innerHTML=`<div class="card"><b>${DL[x.getDay()]} ${p2(x.getDate())}/${p2(x.getMonth()+1)}</b><div class="g5"><label>Tên hoạt động<input id="n"></label><label>Giờ<input id="tm" type="time" value="08:00"></label><label>Địa điểm<input id="pl2"></label></div><button class="p" id="ad" style="margin-top:8px">+ Thêm vào ngày này</button></div>`+as.map(card).join("");
+ const rep=S.acts.filter(a=>a.st==="planned"&&dd(a)<0),pen=S.acts.filter(a=>a.st==="attended"&&!ok(a)),up=S.acts.filter(a=>a.st==="planned"&&dd(a)>=0).sort((p,q)=>(p.d+p.h<q.d+q.h)?-1:1).slice(0,8);
+ $("#rep").innerHTML=rep.length?`<h3>Cần báo lại (đã qua ngày)</h3>`+rep.map(card).join(""):"";
+ $("#pen").innerHTML=pen.length?`<h3>Đã tham gia, chờ điền mục và điểm</h3>`+pen.map(card).join(""):"";
+ $("#up").innerHTML=false?`<h3>Sắp tới</h3>`+up.map(a=>`<button class="up" data-day="${a.d}">${fd(a)} ${a.h} · <b>${esc(a.t)}</b>${a.pl?" · "+esc(a.pl):""}</button>`).join(""):""}
+function renderAgenda(){
+ const G=[["Hôm nay",a=>dd(a)===0],["Ngày mai",a=>dd(a)===1],["Trong 7 ngày tới",a=>dd(a)>=2&&dd(a)<=7],["Sau đó",a=>dd(a)>7]];
+ const up=S.acts.filter(a=>a.st==="planned"&&dd(a)>=0).sort((p,q)=>(p.d+p.h<q.d+q.h)?-1:1);let h="";
+ G.forEach(([n,fn])=>{const l=up.filter(fn);if(l.length)h+=`<div class="sm mut" style="margin-top:8px">${n}</div>`+l.map(a=>`<button class="up" data-day="${a.d}"><b>${a.h}</b> · ${fd(a)} · ${esc(a.t)}${a.pl?" · "+esc(a.pl):""}${a.m?" · mục "+a.m:""}</button>`).join("")});
+ $("#agenda").innerHTML=`<div class="card"><b>Lịch sắp tới</b>${h||`<div class="mut sm" style="margin-top:6px">Chưa có hoạt động nào sắp tới. Bấm một ngày trên lịch để thêm.</div>`}</div>`}
+function render(){T=ymd(new Date());renderAlerts();renderAgenda();renderEv();renderAvg();renderSum();renderCal();renderLists()}
+document.addEventListener("click",e=>{
+ const d=e.target.closest("[data-day]");if(d){sel=d.dataset.day;renderCal();renderLists();return}
+ if(e.target.id==="ad"){const n=$("#n").value.trim();if(!n)return;S.acts.push({id:"u"+Date.now(),t:n,d:sel,h:$("#tm").value||"08:00",pl:$("#pl2").value.trim(),p:null,m:null,st:"planned"});save();render();return}
+ const t=e.target.closest("button[data-a]");if(!t)return;
+ const a=S.acts.find(x=>x.id===t.dataset.id);if(!a)return;const k=t.dataset.a;
+ if(k==="del")S.acts=S.acts.filter(x=>x!==a);else if(k==="att")a.st="attended";else if(k==="miss")a.st="missed";else if(k==="un")a.st="planned";
+ save();render()});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.h!==undefined){const v=t.value;S.hist[+t.dataset.h]=v===""?null:Math.max(0,Math.min(100,+v));save();renderAvg();return}if(t.dataset.hg){S.hgoal=+t.value||80;save();renderAvg();return}
+ if(t.dataset.f){const a=S.acts.find(x=>x.id===t.dataset.id);if(!a)return;const k=t.dataset.f,v=t.value;
+  if(k==="p")a.p=v===""?null:+v;else if(k==="m")a.m=v===""?null:+v;else if(k==="h")a.h=v||"08:00";else if(k==="d"){if(!v)return;a.d=v}else a[k]=v;
+  save();render();return}
+ if(t.dataset.k){if(t.dataset.k==="target")S.target=+t.value||80;else S[t.dataset.k][+t.dataset.i]=+t.value||0;save();render()}});
+try{navigator.storage.persist()}catch(e){}
+let DBP=null;function db(){return DBP||(DBP=new Promise((res,rej)=>{try{const r=indexedDB.open("drl-ev",1);r.onupgradeneeded=()=>r.result.createObjectStore("ev",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
+const rq=(m,fn)=>db().then(d=>new Promise((res,rej)=>{const q=fn(d.transaction("ev",m).objectStore("ev"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
+const allEv=()=>rq("readonly",s=>s.getAll()),putEv=o=>rq("readwrite",s=>s.put(o)),delEv=id=>rq("readwrite",s=>s.delete(id));
+const tf=t=>t?new Date(t).toLocaleString("vi-VN",{hour12:false}):"không rõ";
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),"image/jpeg",.8)};im.onerror=()=>rej();im.src=u})}
+async function renderEvOld(){
+ const sv=$("#ea").value;
+ $("#ea").innerHTML=S.acts.slice().sort((a,b)=>a.d<b.d?1:-1).map(a=>`<option value="${a.id}">${a.d.slice(8)}/${a.d.slice(5,7)} · ${esc(a.t)}</option>`).join("")||`<option value="">Chưa có hoạt động</option>`;
+ if(sv)$("#ea").value=sv;
+ let ev;try{ev=await allEv()}catch(e){$("#eg").innerHTML=`<div class="sm mut" style="margin-top:8px">Trình duyệt này không cho lưu ảnh (có thể đang ở chế độ ẩn danh hoặc bị chặn).</div>`;return}
+ const g={};ev.sort((a,b)=>a.ts-b.ts).forEach(x=>(g[x.aid]=g[x.aid]||[]).push(x));
+ const none=S.acts.filter(a=>a.st==="attended"&&!g[a.id]);
+ const ids=Object.keys(g).sort((a,b)=>g[a][0].ad<g[b][0].ad?1:-1);
+ $("#eg").innerHTML=(none.length?`<div class="chip w" style="margin-top:8px;display:inline-block">Đã tham gia nhưng chưa có minh chứng: ${none.map(a=>esc(a.t)).join("; ")}</div>`:"")+ids.map(id=>{const l=g[id];return `<h3>${esc(l[0].an)} <span class="mut sm">· ${l[0].ad.slice(8)}/${l[0].ad.slice(5,7)}/${l[0].ad.slice(0,4)} · ${l.length} ảnh</span></h3>`+l.map(x=>`<div class="th"><img class="im" data-big="1" src="${x.img}" alt=""><div class="sm">Tải lên: <b>${tf(x.ts)}</b><br>Thời gian file ảnh: ${tf(x.tk)}${x.note?"<br>"+esc(x.note):""}<br><button data-ev="del" data-id="${x.id}">Xóa</button></div></div>`).join("")}).join("")||(none.length?"":`<div class="sm mut" style="margin-top:8px">Chưa có minh chứng nào.</div>`)}
+$("#eu").onclick=async()=>{const aid=$("#ea").value,fs=[...$("#ef").files],a=S.acts.find(x=>x.id===aid),m=$("#em");
+ if(!a||!fs.length){m.textContent="Chọn hoạt động và ít nhất 1 ảnh.";return}
+ m.textContent="Đang lưu...";let n=0;
+ for(const f of fs){try{const b=await shrink(f),img=await new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=j;fr.readAsDataURL(b)});
+  await putEv({id:"e"+Date.now()+Math.random().toString(36).slice(2,6),aid,an:a.t,ad:a.d,ts:Date.now(),tk:f.lastModified||0,img,note:$("#en").value.trim()});n++}catch(e){}}
+ m.textContent=n===fs.length?"Đã lưu "+n+" ảnh.":"Lưu được "+n+"/"+fs.length+" ảnh (ảnh lỗi hoặc bộ nhớ đầy).";$("#ef").value="";$("#en").value="";renderEv()};
+document.addEventListener("click",async e=>{const i=e.target.closest("[data-big]");if(i){$("#ovi").src=i.src;$("#ov").hidden=false;return}
+ if(e.target.id==="ov"||e.target.id==="ovi"){$("#ov").hidden=true;return}
+ const b=e.target.closest("button[data-ev]");if(b){try{await delEv(b.dataset.id)}catch(x){}renderEv()}});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;$("#tabMain").hidden=t.dataset.tab!=="main";$("#tabEv").hidden=t.dataset.tab!=="ev";$("#tabAvg").hidden=t.dataset.tab!=="avg";document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b===t))});
+const HN=["Năm 1","Năm 2","Năm 3"],f2=n=>+(+n).toFixed(2);
+function renderAvg(){
+ const H=S.hist,g=S.hgoal,kn=H.filter(v=>v!=null),n=kn.length,sum=kn.reduce((s,v)=>s+v,0),avg=n?sum/n:0;
+ const m=[0,1,2,3,4,5,6,7,8].filter(i=>H[i]==null).length,opt=H[9]==null;
+ const inp=i=>`<input type="number" min="0" max="100" step="0.1" data-h="${i}" value="${H[i]??""}" placeholder="chưa">`;
+ const sc=(lb,r)=>{const need=(g*(n+r)-sum)/r,best=(sum+100*r)/(n+r);
+  return `<div class="card"><b>${lb}</b> <span class="mut sm">(${r} kỳ chưa có điểm)</span><div>${need>100?`<span style="color:var(--hi)">Không khả thi: dù đạt 100 mọi kỳ, TB toàn khóa tối đa chỉ ${f2(best)}.</span>`:need<=0?`<span style="color:var(--ok)">Đã chắc đạt dù các kỳ còn lại thấp.</span>`:`Cần trung bình các kỳ đó <b>&gt; ${f2(need)}</b> để TB toàn khóa trên ${g}.`}</div><div class="sm mut">TB toàn khóa tối đa có thể đạt: ${f2(best)}</div></div>`};
+ const res=(m&&opt)?sc("Nếu không có kỳ Năm 4 Kì 1",m)+sc("Nếu có kỳ Năm 4 Kì 1",m+1):m?sc("Các kỳ còn lại",m):opt?sc("Nếu có kỳ Năm 4 Kì 1",1):"";
+ const tot=Math.max(0,[1,2,3,4,5].reduce((s,x)=>s+cur(x),0)-5*S.acts.filter(a=>a.st==="missed"&&!a.m).length);
+ let rows=`<div></div><div class="sm mut">Kì 1</div><div class="sm mut">Kì 2</div><div class="sm mut">Kì 3</div>`;
+ HN.forEach((nm,y)=>{rows+=`<div>${nm}</div>${inp(y*3)}${inp(y*3+1)}${inp(y*3+2)}`});
+ rows+=`<div>Năm 4</div>${inp(9)}<span class="sm mut" style="grid-column:span 2">Có thể không có kỳ này, để trống</span>`;
+ $("#avgc").innerHTML=`<b>Điểm rèn luyện trung bình toàn khóa</b><div class="big" style="margin-top:6px">${n?f2(avg):"–"}<span class="mut" style="font-size:14px"> · ${n} kỳ đã có điểm</span></div><div class="pb"><i style="width:${Math.min(100,avg)}%"></i></div><div>${n?(avg>g?`<b style="color:var(--ok)">Đang trên mục tiêu</b>`:`<b style="color:var(--hi)">Đang dưới mục tiêu</b>`):""} · <label class="sm">Mục tiêu toàn khóa: trên <input data-hg="1" type="number" value="${g}" style="width:70px"></label></div><div class="g5" style="grid-template-columns:70px repeat(3,1fr);align-items:center">${rows}</div>${H[7]==null?`<div class="sm mut" style="margin-top:8px">Tham chiếu: tab Điểm &amp; lịch đang ghi ${f(tot)}/100 (chưa gồm khảo sát, minh chứng).</div>`:""}<div style="margin-top:10px">${res}</div><div class="sm mut">Web tính trung bình cộng các kỳ đã có điểm (mỗi kỳ cùng trọng số). Nếu trường tính theo cách khác thì cần chỉnh lại.</div>`}
+async function renderEv(){
+ const sv=$("#ea").value;
+ $("#ea").innerHTML=S.acts.slice().sort((a,b)=>a.d<b.d?1:-1).map(a=>`<option value="${a.id}">${a.d.slice(8)}/${a.d.slice(5,7)} · ${esc(a.t)}</option>`).join("")||`<option value="">Chưa có hoạt động</option>`;
+ if(sv)$("#ea").value=sv;
+ let ev;try{ev=await allEv()}catch(e){$("#eg").innerHTML=`<div class="sm mut" style="margin-top:8px">Trình duyệt này không cho lưu ảnh (có thể đang ở chế độ ẩn danh hoặc bị chặn).</div>`;return}
+ const have=new Set(ev.map(x=>x.aid)),none=S.acts.filter(a=>a.st==="attended"&&!have.has(a.id)),dm=d=>d.slice(8)+"/"+d.slice(5,7)+"/"+d.slice(0,4);
+ ev.sort((a,b)=>b.ts-a.ts);
+ $("#eg").innerHTML=(none.length?`<div class="chip w" style="margin-top:8px;display:inline-block">Đã tham gia nhưng chưa có minh chứng: ${none.map(a=>esc(a.t)).join("; ")}</div>`:"")+(ev.length?`<div class="gal" style="margin-top:10px">`+ev.map(x=>`<div class="ph"><img data-big="1" src="${x.img}" alt=""><div class="sm"><b>${esc(x.an)}</b><br>Ngày hoạt động: ${dm(x.ad)}<br>Tải lên: ${tf(x.ts)}<br>Giờ file ảnh: ${tf(x.tk)}${x.note?"<br>"+esc(x.note):""}<br><button data-ev="del" data-id="${x.id}">Xóa</button></div></div>`).join("")+`</div>`:`<div class="sm mut" style="margin-top:8px">Chưa có minh chứng nào.</div>`)}
+$("#pm").onclick=()=>{V.m--;if(V.m<0){V.m=11;V.y--}renderCal()};
+$("#nm").onclick=()=>{V.m++;if(V.m>11){V.m=0;V.y++}renderCal()};
+$("#set").innerHTML=[1,2,3,4,5].map(m=>`<label>Điểm nền mục ${m}<input type="number" step="0.5" data-k="base" data-i="${m-1}" value="${S.base[m-1]}"></label>`).join("")
+ +[1,4,5].map(m=>`<label>Minh chứng cuối kỳ dự kiến mục ${m}<input type="number" step="0.5" data-k="exp" data-i="${m-1}" value="${S.exp[m-1]}"></label>`).join("")
+ +`<label>Mục tiêu tổng<input type="number" data-k="target" value="${S.target}"></label>`;
+const fmt=new Intl.DateTimeFormat("vi-VN",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+setInterval(()=>{$("#clock").textContent=fmt.format(new Date());if(ymd(new Date())!==T)render()},1000);
+$("#clock").textContent=fmt.format(new Date());
+render();
+</script></body></html>
